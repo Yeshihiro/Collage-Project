@@ -4,7 +4,8 @@ namespace KTs.KT_Patterns.Scripts
 {
     public struct GameContext
     {
-        public IReadOnlyList<UnitModel> units;
+        public IReadOnlyList<UnitModel> Units;
+        public Grid Grid;
     }
     
     public interface IUnitStrategy

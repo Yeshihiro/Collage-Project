@@ -1,10 +1,12 @@
 {
   "dependencies": {
     "com.mackysoft.serializereference-extensions": "https://github.com/mackysoft/Unity-SerializeReferenceExtensions.git?path=Assets/MackySoft/MackySoft.SerializeReferenceExtensions",
+    "com.unity.ai.inference": "2.6.1",
     "com.unity.ide.rider": "3.0.40",
     "com.unity.inputsystem": "1.20.1",
     "com.unity.memoryprofiler": "1.2.1",
     "com.unity.nuget.newtonsoft-json": "3.2.2",
+    "com.unity.pipeline": "1.0.1",
     "com.unity.render-pipelines.universal": "17.5.0",
     "com.unity.test-framework": "1.7.0",
     "com.unity.timeline": "1.8.13",
