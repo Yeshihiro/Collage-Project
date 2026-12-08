@@ -248,7 +248,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &218178716
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -269,7 +269,7 @@ MonoBehaviour:
     Stats:
       Health: 3
       Damage: 1
-      MovementSpeed: 1
+      MovementSpeed: 3
       AttackCooldown: 1
       AttackRange: 1.5
     Strategy:
@@ -280,7 +280,7 @@ MonoBehaviour:
     Stats:
       Health: 3
       Damage: 1
-      MovementSpeed: 1
+      MovementSpeed: 3
       AttackCooldown: 1
       AttackRange: 1.5
     Strategy:
@@ -291,7 +291,7 @@ MonoBehaviour:
     Stats:
       Health: 3
       Damage: 1
-      MovementSpeed: 1
+      MovementSpeed: 3
       AttackCooldown: 1
       AttackRange: 1.5
     Strategy:
@@ -302,7 +302,7 @@ MonoBehaviour:
     Stats:
       Health: 3
       Damage: 1
-      MovementSpeed: 1
+      MovementSpeed: 3
       AttackCooldown: 1
       AttackRange: 1.5
     Strategy:
@@ -311,7 +311,7 @@ MonoBehaviour:
   _spawnYPos: 1.5
   _spawnSpacing: 1.5
   _obstacles: []
-  _retryView: {fileID: 1791370196}
+  _retryView: {fileID: 786142794}
   references:
     version: 2
     RefIds:
@@ -495,6 +495,7 @@ GameObject:
   - component: {fileID: 786142791}
   - component: {fileID: 786142793}
   - component: {fileID: 786142792}
+  - component: {fileID: 786142794}
   m_Layer: 0
   m_Name: RetryPanel
   m_TagString: Untagged
@@ -560,6 +561,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 786142790}
   m_CullTransparentMesh: 1
+--- !u!114 &786142794
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 786142790}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 66b5d1e65df41dc4fa043d04643a5ad5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KTs.KT_Patterns.Scripts.RetryView
+  _panel: {fileID: 786142790}
+  _button: {fileID: 972678570}
 --- !u!1 &972678569
 GameObject:
   m_ObjectHideFlags: 0
@@ -843,7 +858,7 @@ Transform:
   m_GameObject: {fileID: 1127341329}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.75883, y: 0.6, z: 1.14613}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1189,7 +1204,6 @@ GameObject:
   - component: {fileID: 1791370199}
   - component: {fileID: 1791370198}
   - component: {fileID: 1791370197}
-  - component: {fileID: 1791370196}
   m_Layer: 0
   m_Name: ---GUI---
   m_TagString: Untagged
@@ -1197,20 +1211,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1791370196
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1791370195}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 66b5d1e65df41dc4fa043d04643a5ad5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::KTs.KT_Patterns.Scripts.RetryView
-  _panel: {fileID: 786142790}
-  _button: {fileID: 972678570}
 --- !u!114 &1791370197
 MonoBehaviour:
   m_ObjectHideFlags: 0
