@@ -4,16 +4,6 @@ using UnityEngine.EventSystems;
 
 namespace KTs.Practice.Scripts
 {
-    public class UnitPhysicsMaterial : PhysicsMaterial
-    {
-        public readonly Unit Owner;
-
-        public UnitPhysicsMaterial(Unit owner)
-        {
-            Owner = owner;
-        }
-    }
-
     [Serializable]
     public struct UnitConfig
     {
@@ -29,12 +19,30 @@ namespace KTs.Practice.Scripts
         [SerializeField] private UnitConfig _unitConfig;
         [SerializeField] private Vector3 _hitboxPosition;
 
-        private void Awake()
+        protected void Awake()
         {
             _collider.sharedMaterial = new UnitPhysicsMaterial(this);
         }
 
-        public void TakeDamage(int damage)
+        public void Attack() => Attack(_unitConfig.Damage, _hitConfig);
+        public void Attack(int damage) => Attack(damage, _hitConfig);
+
+        public virtual void Attack(int damage, HitConfig hitConfig)
+        {
+            HitService.Hit(hitConfig,
+                transform.position + transform.forward * _hitboxPosition.z + transform.right * _hitboxPosition.x,
+                transform.rotation,
+                onHit: c =>
+                {
+                    if (c.sharedMaterial is UnitPhysicsMaterial unitPhysicsMaterial)
+                    {
+                        var unit = unitPhysicsMaterial.Owner;
+                        unit.TakeDamage(damage);
+                    }
+                });
+        }
+
+        public virtual void TakeDamage(int damage)
         {
             (_unitConfig.Defence, damage) = (Mathf.Max(_unitConfig.Defence - damage, 0), Mathf.Max(damage - _unitConfig.Defence, 0));
             _unitConfig.Health -= damage;
@@ -43,30 +51,26 @@ namespace KTs.Practice.Scripts
                 Die();
         }
 
-        public void Attack()
-        {
-            HitService.Hit(_hitConfig,
-                transform.position + transform.forward * _hitboxPosition.z + transform.right * _hitboxPosition.x,
-                transform.rotation,
-                onHit: c =>
-                {
-                    if (c.sharedMaterial is UnitPhysicsMaterial unitPhysicsMaterial)
-                    {
-                        var unit = unitPhysicsMaterial.Owner;
-                        unit.TakeDamage(_unitConfig.Damage);
-                    }
-                });
-        }
-
-        private void Die()
+        protected virtual void Die()
         {
             gameObject.SetActive(false);
         }
+
 #if UNITY_EDITOR
         public void OnPointerClick(PointerEventData eventData)
         {
             Attack();
         }
 #endif
+    }
+
+    public class UnitPhysicsMaterial : PhysicsMaterial
+    {
+        public readonly Unit Owner;
+
+        public UnitPhysicsMaterial(Unit owner)
+        {
+            Owner = owner;
+        }
     }
 }
