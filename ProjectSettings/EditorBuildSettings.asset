@@ -6,14 +6,11 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Projects/StudyPractice/EmptyScene.unity
-    guid: a0ef5cc3b20cb8e4d8e20f2ffc15ed8b
+    path: Assets/KTs/Practice/Scenes/MenuScene.unity
+    guid: 844e43f638786694fbc3fe7e54832a80
   - enabled: 1
-    path: Assets/Projects/StudyPractice/MainMenuScene.unity
-    guid: 34dbfdd1c698b264fa1cda3bed8d573f
-  - enabled: 1
-    path: Assets/Projects/StudyPractice/GameplayScene.unity
-    guid: 0f06c2359ef092941a1ec736e987d176
+    path: Assets/KTs/Practice/Scenes/GameScene.unity
+    guid: f48a4e107ab15b14d8413a0a85ba8199
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

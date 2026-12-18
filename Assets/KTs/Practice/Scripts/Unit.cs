@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -10,13 +11,16 @@ namespace KTs.Practice.Scripts
         public int Health;
         public int Defence;
         public int Damage;
+        public int AttackCooldown;
     }
 
     public class Unit : MonoBehaviour, IPointerClickHandler
     {
         [SerializeField] private Collider _collider;
-        [SerializeField] private HitConfig _hitConfig;
+        [SerializeField] private DamageBoxConfig _hitConfig;
         [SerializeField] private UnitConfig _unitConfig;
+
+        private bool _inCooldown;
 
         /// <summary>
         /// Called when unit gets damage,
@@ -39,9 +43,12 @@ namespace KTs.Practice.Scripts
         public void Attack() => Attack(_unitConfig.Damage, _hitConfig);
         public void Attack(int damage) => Attack(damage, _hitConfig);
 
-        public virtual void Attack(int damage, HitConfig hitConfig)
+        public virtual void Attack(int damage, DamageBoxConfig hitConfig)
         {
-            HitService.Hit(hitConfig, _collider, onHit: c =>
+            if (_inCooldown)
+                return;
+
+            DamageBoxService.Hit(hitConfig, _collider, onHit: c =>
                 {
                     if (c.sharedMaterial is UnitPhysicsMaterial unitPhysicsMaterial)
                     {
@@ -50,6 +57,15 @@ namespace KTs.Practice.Scripts
                     }
                 });
             attacked?.Invoke(damage);
+            StartCoroutine(Cooldown());
+            return;
+
+            IEnumerator Cooldown()
+            {
+                _inCooldown = true;
+                yield return new WaitForSeconds(_unitConfig.AttackCooldown);
+                _inCooldown = false;
+            }
         }
 
         public virtual void TakeDamage(int damage)
