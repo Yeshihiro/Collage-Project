@@ -13,15 +13,16 @@ namespace KTs.Practice.Scripts
     {
         public Hitbox Prefab;
         public float Duration;
+        public Vector3 LocalPosition;
         public Collider[] Ignore;
+        public bool IgnoreOwner;
     }
 
     public static class HitService
     {
         private static readonly Dictionary<Hitbox, ObjectPool<Hitbox>> _pool = new();
 
-        public static Hitbox Hit(HitConfig config, Vector3 position, Quaternion rotation, Action<Collider> onHit = null,
-            Action<Collider> onExit = null)
+        public static Hitbox Hit(HitConfig config, Collider owner, Action<Collider> onHit = null, Action<Collider> onExit = null)
         {
             if (!_pool.TryGetValue(config.Prefab, out var pool))
             {
@@ -31,8 +32,9 @@ namespace KTs.Practice.Scripts
             }
 
             var hitbox = pool.Get();
-            hitbox.transform.SetPositionAndRotation(position, rotation);
-            hitbox.Ignore = config.Ignore;
+            hitbox.transform.SetPositionAndRotation(owner.transform.position + owner.transform.forward * config.LocalPosition.z + owner.transform.right * config.LocalPosition.x, owner.transform.rotation);
+            hitbox.Owner = owner;
+            hitbox.Config = config;
             hitbox.onHit = onHit;
             hitbox.onExit = onExit;
             hitbox.StartCoroutine(HitboxLifetime());
@@ -48,7 +50,8 @@ namespace KTs.Practice.Scripts
     
     public class Hitbox : MonoBehaviour
     {
-        [HideInInspector] public Collider[] Ignore;
+        [HideInInspector] public Collider Owner;
+        [HideInInspector] public HitConfig Config;
 
         public IReadOnlyList<Collider> Hits => _hits;
 
@@ -59,7 +62,7 @@ namespace KTs.Practice.Scripts
 
         private void OnTriggerEnter(Collider other)
         {
-            if (!Ignore.Contains(other))
+            if (Check(other))
             {
                 _hits.Add(other);
                 onHit?.Invoke(other);
@@ -68,11 +71,16 @@ namespace KTs.Practice.Scripts
 
         private void OnTriggerExit(Collider other)
         {
-            if (!Ignore.Contains(other))
+            if (Check(other))
             {
                 _hits.Remove(other);
                 onExit?.Invoke(other);
             }
+        }
+
+        private bool Check(Collider other)
+        {
+            return !Config.IgnoreOwner || other != Owner && !Config.Ignore.Contains(other);
         }
     }
 }

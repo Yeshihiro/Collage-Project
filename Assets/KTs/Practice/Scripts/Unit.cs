@@ -17,7 +17,19 @@ namespace KTs.Practice.Scripts
         [SerializeField] private Collider _collider;
         [SerializeField] private HitConfig _hitConfig;
         [SerializeField] private UnitConfig _unitConfig;
-        [SerializeField] private Vector3 _hitboxPosition;
+
+        /// <summary>
+        /// Called when unit gets damage,
+        /// returns current health of unit.
+        /// </summary>
+        public event Action<int> damaged;
+
+        /// <summary>
+        /// Called when unit uses attack,
+        /// returns damage of the attack.
+        /// </summary>
+        public event Action<int> attacked;
+        public event Action died;
 
         protected void Awake()
         {
@@ -29,10 +41,7 @@ namespace KTs.Practice.Scripts
 
         public virtual void Attack(int damage, HitConfig hitConfig)
         {
-            HitService.Hit(hitConfig,
-                transform.position + transform.forward * _hitboxPosition.z + transform.right * _hitboxPosition.x,
-                transform.rotation,
-                onHit: c =>
+            HitService.Hit(hitConfig, _collider, onHit: c =>
                 {
                     if (c.sharedMaterial is UnitPhysicsMaterial unitPhysicsMaterial)
                     {
@@ -40,12 +49,14 @@ namespace KTs.Practice.Scripts
                         unit.TakeDamage(damage);
                     }
                 });
+            attacked?.Invoke(damage);
         }
 
         public virtual void TakeDamage(int damage)
         {
             (_unitConfig.Defence, damage) = (Mathf.Max(_unitConfig.Defence - damage, 0), Mathf.Max(damage - _unitConfig.Defence, 0));
             _unitConfig.Health -= damage;
+            damaged?.Invoke(_unitConfig.Health);
 
             if (_unitConfig.Health <= 0)
                 Die();
@@ -54,12 +65,12 @@ namespace KTs.Practice.Scripts
         protected virtual void Die()
         {
             gameObject.SetActive(false);
+            died?.Invoke();
         }
-
 #if UNITY_EDITOR
         public void OnPointerClick(PointerEventData eventData)
         {
-            Attack();
+            Attack(_unitConfig.Damage);
         }
 #endif
     }
