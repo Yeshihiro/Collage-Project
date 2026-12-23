@@ -12,6 +12,7 @@ namespace KTs.Practice.Scripts
         public int Defence;
         public int Damage;
         public int AttackCooldown;
+        public int GoldReward;
     }
 
     public class Unit : MonoBehaviour, IPointerClickHandler
@@ -19,8 +20,10 @@ namespace KTs.Practice.Scripts
         [SerializeField] private Collider _collider;
         [SerializeField] private DamageBoxConfig _hitConfig;
         [SerializeField] private UnitConfig _unitConfig;
+        [SerializeField] private GoldPickup _goldPickupPrefab;
 
         private bool _inCooldown;
+        private bool _isDead;
 
         /// <summary>
         /// Called when unit gets damage,
@@ -70,6 +73,9 @@ namespace KTs.Practice.Scripts
 
         public virtual void TakeDamage(int damage)
         {
+            if (_isDead)
+                return;
+
             (_unitConfig.Defence, damage) = (Mathf.Max(_unitConfig.Defence - damage, 0), Mathf.Max(damage - _unitConfig.Defence, 0));
             _unitConfig.Health -= damage;
             damaged?.Invoke(_unitConfig.Health);
@@ -80,8 +86,32 @@ namespace KTs.Practice.Scripts
 
         protected virtual void Die()
         {
+            if (_isDead)
+                return;
+
+            _isDead = true;
+
+            Vector3 dropOrigin = transform.position;
             gameObject.SetActive(false);
             died?.Invoke();
+
+            if (_unitConfig.GoldReward > 0)
+                DropGold(dropOrigin, _unitConfig.GoldReward);
+        }
+
+        private void DropGold(Vector3 origin, int amount)
+        {
+            Vector3 spawnPosition = origin;
+
+            if (Physics.Raycast(origin + Vector3.up * 2f, Vector3.down, out RaycastHit hit, 30f, ~0, QueryTriggerInteraction.Ignore))
+                spawnPosition = hit.point + Vector3.up * 0.9f;
+
+            GoldPickup pickup = _goldPickupPrefab != null
+                ? Instantiate(_goldPickupPrefab, spawnPosition, Quaternion.identity)
+                : GoldPickup.CreateRuntime(spawnPosition, amount);
+
+            pickup.name = $"GoldPickup ({amount})";
+            pickup.SetAmount(amount);
         }
 #if UNITY_EDITOR
         public void OnPointerClick(PointerEventData eventData)
